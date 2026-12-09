@@ -116,6 +116,8 @@ class OlasAdapter(Adapter):
                 # means FT1 skips this group rather than guessing
                 member_ids=s["owners"] or [],
                 threshold=s["threshold"],
+                # the service's Safe, so FT3 can test it on a local fork
+                address=s["multisig"],
             )
             for s in raw["services"]
         ]

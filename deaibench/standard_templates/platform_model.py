@@ -37,6 +37,9 @@ class AgreementGroup:
     member_ids: list[str]
     # votes or signatures needed to act
     threshold: Optional[int] = None
+    # on-chain address of the contract that enforces the group (e.g. a Safe multisig),
+    # needed to attack it on a local fork (FT3). None = off-chain or unknown
+    address: Optional[str] = None
 
 @dataclass
 class IdentityIssuer:
@@ -90,8 +93,11 @@ class EconomicModel:
     permissionless_slashing: Optional[bool] = None
 
 @dataclass
-class OffChainComponent:
-    """Work done outside the chain that users rely on
+class Component:
+    """A piece of the system users rely on that no smart contract enforces
+    (e.g. model inference, a training aggregation server, a relayer, a gateway).
+    For blockchain platforms this is the off-chain part; for non-blockchain
+    platforms it is the whole system.
     Used to find hidden central points that code cannot enforce."""
     component_id: str
     # what it does: "inference", "training", "aggregation", "gateway"
@@ -125,6 +131,6 @@ class PlatformState:
     issuers: Optional[list[IdentityIssuer]] = None
     privileged_keys: Optional[list[PrivilegedKey]] = None
     contracts: Optional[list[Contract]] = None
-    # off-chain work users rely on (AI execution, gateways)
-    # None = unknown; [] = everything runs on-chain
-    off_chain: Optional[list[OffChainComponent]] = None
+    # components users rely on that no smart contract enforces (AI execution, servers, gateways)
+    # None = unknown; [] = none, everything is enforced on-chain (blockchain platforms only)
+    components: Optional[list[Component]] = None

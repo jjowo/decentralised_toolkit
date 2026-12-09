@@ -3,7 +3,7 @@ from deaibench.standard_templates.result_model import Outcome, Result
 
 class Check:
     """
-    Base class for every trust-layer security check.
+    Base class for every security check in test framework.
     Each check tests one security dimension criteria from the framework
     against a PlatformState and returns a Result of PASS, FAIL or N/A.
       - check_id:  the criterion ID, e.g. "FT1"
@@ -18,22 +18,20 @@ class Check:
     check_id: str = ""
     # the pass condition, in words
     threshold: str = ""
-    # PlatformState fields this check needs; if any is None the result is N/A
     requires: tuple[str, ...] = ()
 
     def run(self, state: PlatformState) -> Result:
-        """Entry point: returns N/A automatically if required data is missing."""
         missing = [name for name in self.requires if getattr(state, name) is None]
         if missing:
             return self.make_result(state, Outcome.NA, None, {"missing": missing})
         return self.evaluate(state)
 
     def evaluate(self, state: PlatformState) -> Result:
-        """The check's own logic. Each subclass must write this."""
+        """The logic of how criteria is to be tested"""
         raise NotImplementedError
 
     def make_result(self, state: PlatformState, outcome: Outcome,
                     measured: str | None, evidence: dict) -> Result:
-        """Builds a Result with this check's ID, threshold and the state's details."""
+        """Builds a Result with this secuirty criteria's ID, threshold and the state's details."""
         return Result(self.check_id, state.platform, outcome, measured,
                       self.threshold, state.block_or_date, evidence)
