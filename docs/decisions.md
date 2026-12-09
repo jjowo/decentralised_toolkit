@@ -9,6 +9,22 @@
 - A group must tolerate at least one fault (f >= 1, so n >= 4) to pass. Single-agent
   groups (n = 1, e.g. many Olas services) and groups of 2-3 tolerate f = 0 and FAIL:
   one faulty or compromised member is enough to control them.
-- Over-claimed tolerance FAILS: if the platform claims a group tolerates more faults
-  than n >= 3f+1 allows (claimed_f > f), the group fails even if its threshold is valid.
-  If no claim is made (claimed_f = None), only the threshold rules apply.
+- Checks measure only; they do not compare against what a platform claims. Most
+  platforms publish no fault-tolerance claims, so a claims field would almost always
+  be empty. Where claims exist, they are recorded separately (claims/) and compared
+  with the measured results afterwards. This keeps the toolkit general.
+
+## Platform adapters
+# Olas
+- Source: ServiceRegistryL2 on Gnosis (0x9338b5153AE39BB89f50468E608eD9d764B755fD),
+  address from valory-xyz/autonolas-registries. Other chains (Ethereum, Base) to follow.
+- Only services in the Deployed state are counted. In a 60-service sample, ~60% were
+  PreRegistration (created but never launched, no agents or multisig), so counting
+  them would say nothing about how running services are secured.
+- Each Deployed service is one AgreementGroup. Members and threshold are read from the
+  service's Safe multisig (getOwners, getThreshold), not the registry, because the Safe
+  is what actually enforces decisions and its owners can change after registration.
+  The registry threshold is kept in the raw data to spot such changes (0 mismatches
+  in the sample).
+- Every call is pinned to one block number, and the raw scan is saved to raw_data/,
+  so results can be reproduced and rerun offline.

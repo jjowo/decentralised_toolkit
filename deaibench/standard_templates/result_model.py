@@ -1,4 +1,4 @@
-"""What a check returns: the outcome plus the evidence behind it."""
+"""Standardised template on how results should be returned"""
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Optional
@@ -15,16 +15,14 @@ class Outcome(Enum):
 @dataclass
 class Result:
     """One check's verdict on one platform at one moment."""
-    # criterion ID from the framework, e.g. "FT1"
+    # framework criteria
     check_id: str
     # platform name, e.g. "Olas"
     platform: str
     outcome: Outcome
-    # what was measured, in words (None when the outcome is N/A)
+    # what was measured, in words
     measured: Optional[str]
-    # the pass condition, copied from the check
+    # the pass condition
     threshold: str
-    # block number or date the data was taken at
     block_or_date: str
-    # the data behind the verdict, e.g. {"missing": ["groups"]}
     evidence: dict = field(default_factory=dict)

@@ -1,6 +1,6 @@
 from deaibench.criteria.base import Check
-from deaibench.model import PlatformState
-from deaibench.result import Outcome, Result
+from deaibench.standard_templates.platform_model import PlatformState
+from deaibench.standard_templates.result_model import Outcome, Result
 
 
 class ByzantineMargin(Check):
@@ -31,7 +31,7 @@ class ByzantineMargin(Check):
             # faults tolerated
             f = (n - 1) // 3 
 
-            if (f >= 1 and 3 * t > 2 * n and t <= n - f and (group.claimed_f is None or group.claimed_f <= f)):
+            if f >= 1 and 3 * t > 2 * n and t <= n - f:
                 passed.append(group.group_id)
             else:
                 failed.append(group.group_id)

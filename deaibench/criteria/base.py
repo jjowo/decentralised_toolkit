@@ -1,5 +1,5 @@
-from deaibench.model import PlatformState
-from deaibench.result import Outcome, Result
+from deaibench.standard_templates.platform_model import PlatformState
+from deaibench.standard_templates.result_model import Outcome, Result
 
 class Check:
     """

@@ -1,12 +1,12 @@
 from deaibench.criteria.fault_tolerance import ByzantineMargin
-from deaibench.model import AgreementGroup, PlatformState
-from deaibench.result import Outcome
+from deaibench.standard_templates.platform_model import AgreementGroup, PlatformState
+from deaibench.standard_templates.result_model import Outcome
 
 def state_with(groups):
     return PlatformState(platform="fake", source="test", block_or_date="0", groups=groups)
 
-def group(n, t, claimed_f=None, gid="g"):
-    return AgreementGroup(gid, [f"m{i}" for i in range(n)], t, claimed_f)
+def group(n, t, gid="g"):
+    return AgreementGroup(gid, [f"m{i}" for i in range(n)], t)
 
 
 def test_3_of_4_passes():
@@ -20,9 +20,6 @@ def test_4_of_4_fails_liveness():
 
 def test_3_of_5_fails_safety():
     assert ByzantineMargin().run(state_with([group(5, 3)])).outcome == Outcome.FAIL
-
-def test_overclaimed_tolerance_fails():
-    assert ByzantineMargin().run(state_with([group(4, 3, claimed_f=2)])).outcome == Outcome.FAIL
 
 def test_missing_groups_is_na():
     assert ByzantineMargin().run(state_with(None)).outcome == Outcome.NA
