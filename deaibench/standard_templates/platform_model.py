@@ -111,6 +111,15 @@ class Component:
     has_fallback: Optional[bool] = None
 
 @dataclass
+class CryptoScheme:
+    """A cryptographic scheme the platform relies on, blockchain or not
+    (e.g. a chain's signatures, TLS certificates, hashes of models or updates)"""
+    # scheme name, e.g. "ECDSA-secp256k1", "Ed25519", "SHA-256", "RSA-2048"
+    name: str
+    # what it is used for: "signature", "hash", "encryption", "tls"
+    purpose: Optional[str] = None
+
+@dataclass
 class PlatformState:
     """Standard output produced by any platform adapter
     at a pinned point in time"""
@@ -134,3 +143,6 @@ class PlatformState:
     # components users rely on that no smart contract enforces (AI execution, servers, gateways)
     # None = unknown; [] = none, everything is enforced on-chain (blockchain platforms only)
     components: Optional[list[Component]] = None
+    # cryptographic schemes the platform relies on
+    # None = unknown; [] = looked, and the platform uses no cryptography
+    crypto_schemes: Optional[list[CryptoScheme]] = None
