@@ -110,7 +110,8 @@ class PlatformState:
     source: str
     # block number or date the data was taken at
     block_or_date: str
-    # stakes used on the platform
+    # stakes used on the platform (None = no staking or unknown; [] = nobody staked)
+    stakes: Optional[list[Stake]] = None
     # incentive and slashing parameters
     economics: Optional[EconomicModel] = None
     # all participants: agents, validators, nodes, clients
