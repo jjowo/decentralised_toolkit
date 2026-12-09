@@ -100,6 +100,9 @@ class OffChainComponent:
     # how its output is checked: "zk-proof", "tee", "consensus", "none"
     # None = unknown; "none" = users must simply trust it
     verification: Optional[str] = None
+    # can another component take over if this one fails? (FT2: single points of failure)
+    # None = unknown; False = no fallback, the system halts without it
+    has_fallback: Optional[bool] = None
 
 @dataclass
 class PlatformState:
@@ -125,5 +128,3 @@ class PlatformState:
     # off-chain work users rely on (AI execution, gateways)
     # None = unknown; [] = everything runs on-chain
     off_chain: Optional[list[OffChainComponent]] = None
-    # Another component take over if one fails
-    has_fallback: Optional[bool] = None
