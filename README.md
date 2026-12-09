@@ -37,8 +37,7 @@ For on-chain platforms, put your RPC URL in a `.env` file in the project root
 
 ## Adding a new platform
 
-Write **one adapter**; the model and checks stay the same. See
-`deaibench/platforms/olas.py` for a full example.
+Write **an adapter**; for new platform.
 
 1. **Add sources** to `deaibench/sources/`: ABIs and contract addresses (with
    their origin), or a saved copy of the docs you used.
@@ -70,11 +69,11 @@ Write **one adapter**; the model and checks stay the same. See
            )
    ```
 
-3. **Fill in only what you can measure.** `None` = couldn't get it (checks give N/A),
+3. **Fill in only what can be measured.** `None` = couldn't get it (checks give N/A),
    `[]` = looked and there are none (a real finding). Never guess.
 4. **Test it** in `tests/test_<platform>.py` with fake data, as in `tests/test_olas.py`.
-5. **Record your decisions** in `docs/decisions.md`.
-6. **Run it**, and commit the saved scan in `raw_data/` so results can be reproduced:
+5. **Record decisions** in `docs/decisions.md`.
+6. **Run**, and commit the saved scan in `raw_data/` so results can be reproduced:
 
    ```python
    from deaibench.platforms.example import ExampleAdapter
