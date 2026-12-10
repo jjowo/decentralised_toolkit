@@ -1,5 +1,6 @@
 import random
 
+from web3 import Web3
 from web3.exceptions import ContractLogicError
 
 from deaibench.security_checks.base import Check
@@ -8,14 +9,8 @@ from deaibench.standard_templates.result_model import Outcome, Result
 
 
 class ByzantineMargin(Check):
-    """FT1: every agreement group can survive at least one faulty member.
-    Level L1 (live measurement). Full definition in the framework document.
-
-    Rule (Lamport / PBFT): a group of n members tolerates f faults if n >= 3f + 1.
-    Its threshold t must also be:
-      - more than 2/3 of n, so two conflicting decisions cannot both pass (safety)
-      - at most n - f, so f offline members cannot stall it (liveness)
-    """
+    """FT1 (L1): every agreement group can survive at least one faulty member.
+    Needs n >= 3f + 1 and threshold t with 2/3 n < t (safety) and t <= n - f (liveness)."""
     check_id = "FT1"
     threshold = "n >= 4 and 2/3 n < t <= n - f"
     requires = ("groups",)
@@ -36,7 +31,7 @@ class ByzantineMargin(Check):
             n = len(group.member_ids)
             t = group.threshold
             # faults tolerated
-            f = (n - 1) // 3 
+            f = (n - 1) // 3
 
             if f >= 1 and 3 * t > 2 * n and t <= n - f:
                 passed.append(group.group_id)
@@ -57,14 +52,8 @@ class ByzantineMargin(Check):
 
 
 class SinglePointsOfFailure(Check):
-    """FT2: no component can halt the whole system by failing.
-    Level L1 (live measurement, from docs and config). Full definition in the
-    framework document.
-
-    A single point of failure is a component the system relies on (a sole
-    server, relayer, oracle or gateway) with no fallback to take over if it
-    goes down. Works for any platform, blockchain or not. Passes if there are none.
-    """
+    """FT2 (L1): no component can halt the whole system by failing.
+    Fails if any component (server, relayer, gateway) has no fallback. Any platform."""
     check_id = "FT2"
     threshold = "0 components without a fallback"
     requires = ("components",)
@@ -123,28 +112,14 @@ ZERO = "0x0000000000000000000000000000000000000000"
 
 
 class LivenessUnderFaults(Check):
-    """FT3: the system keeps working with f members taken offline.
-    Level L3 (attack on a local fork). Full definition in the framework document.
-
-    BLOCKCHAIN ONLY, and only for groups enforced by a Safe multisig.
-    Unlike FT1 and FT2, this check attacks a real contract, so it needs a chain
-    to fork and a Safe address on each group (AgreementGroup.address).
-    Non-blockchain platforms, and groups enforced some other way (e.g. a
-    validator set), have no address, so they are skipped and the result is N/A.
-    Testing those would need a different try_execute() for their mechanism.
-
-    For a random sample of groups, takes k = max(f, 1) members offline and has the
-    rest try to send a harmless empty transaction through the group's Safe on a
-    local fork of the chain. If it goes through, the group stayed live.
-    This tests in practice what FT1 predicts from the numbers (t <= n - f).
-
-    Needs a local fork running at the scan's block, e.g.:
-      anvil --fork-url <RPC_URL> --fork-block-number <block>
-    """
+    """FT3 (L3): sampled groups can still act with max(f, 1) members offline.
+    BLOCKCHAIN ONLY: needs a Safe address per group; other groups are skipped (N/A)."""
     check_id = "FT3"
     threshold = "every sampled group still acts with max(f, 1) members offline"
     requires = ("groups",)
 
+    # needs a local fork at the scan's block:
+    #   anvil --fork-url <RPC_URL> --fork-block-number <block>
     def __init__(self, fork_url="http://127.0.0.1:8545", sample_size=20, seed=0):
         self.fork_url = fork_url
         # testing every group is slow; a fixed seed keeps the sample reproducible
@@ -179,10 +154,8 @@ class LivenessUnderFaults(Check):
                                 {"halted": halted, "tested": len(sample), "skipped": skipped})
 
     def try_execute(self, safe_address, online):
-        """On the fork, have the online members approve and send an empty
-        transaction from the Safe. Returns True if it executed.
-        Every change is undone afterwards, so each test starts from the same state."""
-        from web3 import Web3
+        """On the fork, have the online members approve and send an empty Safe transaction.
+        Returns True if it executed; every change is undone afterwards."""
         w3 = Web3(Web3.HTTPProvider(self.fork_url))
         safe = w3.eth.contract(address=Web3.to_checksum_address(safe_address), abi=SAFE_TX_ABI)
 
